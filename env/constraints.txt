@@ -1,0 +1,11 @@
+# Pinned versions of the measurement environment. Install any further package with
+#   pip install -c env/constraints.txt ...
+# NVIDIA driver 550 supports CUDA up to 12.4; the CUDA 13 builds of torch / onnxruntime cannot use the GPU with it.
+# (Comment translated from Japanese for the release, 2026-10-30; the pins are unchanged.)
+torch==2.8.0
+torchvision==0.23.0
+torchaudio==2.8.0
+torchcodec==0.7.0
+triton==3.4.0
+onnxruntime-gpu==1.22.0
+numpy==2.2.6

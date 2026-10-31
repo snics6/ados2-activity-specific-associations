@@ -1,0 +1,40 @@
+# Configuration of the manuscript's analysis code (pairs/, read by pairs/src/ados_config.py) and of the scripts that
+# import it (analysis/frontiers_extra_v1.py, analysis/onesided_designated_v2.py, tables/make_tab_lexicon_v2.py,
+# figures/make_figures_results_v2.py). Copy to $ADOS_ROOT/inputs/analysis.yaml and point ADOS_CONFIG at it.
+# ${ADOS_ROOT} is expanded from the environment; a relative path is read against the folder of this file.
+# Release copy (2026-10-30) of the configuration used for the manuscript, with the local paths replaced.
+
+# --- inputs ---------------------------------------------------------------
+# Session files written by features/frontiers_session_from_gen3.py: <data_root>/<ID>/<ID>_multimodal_session_v1.json
+data_root: ${ADOS_ROOT}/analysis/sessions
+# Hand-marked activity spans (see README.md, "Inputs")
+task_segments: ${ADOS_ROOT}/inputs/task_segments.json
+# participant_ids: [...] of the children analysed
+cohort: ${ADOS_ROOT}/inputs/cohort.yaml
+# ADOS-2 score workbook (.xlsx) or .csv, one row per child; the columns read are listed in pairs/README.md ("Score table")
+scores: ${ADOS_ROOT}/inputs/scores.xlsx
+scores_sheet: 0            # sheet name or index (.xlsx only)
+# Optional corrections to the score table (pairs/README.md, "Score corrections"); leave empty when there are none
+score_overrides: ${ADOS_ROOT}/inputs/score_overrides.yaml
+
+# --- outputs --------------------------------------------------------------
+# Must be $ADOS_ROOT/analysis: the other analyses read the feature tables and results from there.
+out_dir: ${ADOS_ROOT}/analysis
+# Stop if the cohort does not have this many children (the manuscript: 59; leave empty to skip the check)
+expected_n:
+
+# --- figures --------------------------------------------------------------
+ja_fonts:
+  - /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+  - /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc
+mplstyle:
+
+# --- facts about the sample that are not in the score table (Table 1) ------
+# The manuscript used: sex_boys 39, sex_girls 20 ("checked by the authors"), recording_length_min
+# "median 53.6 (47.7--64.0; 33.2--83.5)", first_language Japanese. Fill in the values of your sample.
+sample:
+  # sex_boys: 0
+  # sex_girls: 0
+  # sex_source: "where the sex counts come from"
+  # recording_length_min: "median (IQR; range) of the recording lengths, in minutes"
+  # first_language: Japanese

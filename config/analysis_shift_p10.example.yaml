@@ -1,0 +1,16 @@
+# Sensitivity analysis: the four pre-specified features recomputed with every activity boundary shifted by +10 s
+# (Supplementary Table S5). Copy to $ADOS_ROOT/inputs/analysis_shift_p10.yaml and run
+#   ADOS_CONFIG=$ADOS_ROOT/inputs/analysis_shift_p10.yaml python pairs/scripts/extract_task_features.py
+# The shifted spans file must be prepared first (README.md, step 6.3): every t0 and t1 of task_segments.json moved by +10 s.
+data_root: ${ADOS_ROOT}/analysis/sessions
+out_dir: ${ADOS_ROOT}/analysis/sensitivity/shift_p10
+task_segments: ${ADOS_ROOT}/analysis/sensitivity/task_segments_shift_p10.json
+cohort: ${ADOS_ROOT}/inputs/cohort.yaml
+scores: ${ADOS_ROOT}/inputs/scores.xlsx
+scores_sheet: 0
+score_overrides: ${ADOS_ROOT}/inputs/score_overrides.yaml
+expected_n:
+ja_fonts:
+  - /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+mplstyle:
+sample: {}

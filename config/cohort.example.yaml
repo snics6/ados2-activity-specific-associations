@@ -1,0 +1,6 @@
+# The children analysed (copy to $ADOS_ROOT/inputs/cohort.yaml). The manuscript analysed 59 children; their IDs are
+# not distributed. IDs are the folder names under $ADOS_ROOT/inputs/recordings/ and the keys of task_segments.json.
+name: cohort
+participant_ids:
+  - "ID001"
+  - "ID002"

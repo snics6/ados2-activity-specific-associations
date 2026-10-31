@@ -1,0 +1,30 @@
+# Local configuration: it names local files.
+/config.yaml
+
+# Everything the pipeline writes (out_dir of the example configuration, and
+# the usual place for a local one).
+/work/
+
+# Never commit participant data, score tables, cohort lists or corrections.
+# Only the made-up example under examples/synthetic/ is tracked.
+/data/
+*.xlsx
+*.xls
+/outputs/
+/outputs2/*
+!/outputs2/design_speakerfree_frozen.json
+!/outputs2/design_speakerfree_frozen.md
+/results/
+/figures/
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*:Zone.Identifier

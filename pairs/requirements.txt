@@ -1,0 +1,10 @@
+# Versions of the environment the published numbers were produced with
+# (Python 3.12.3).  See README.md, "Software versions".
+numpy==2.5.1
+pandas==3.0.3
+scipy==1.18.0
+scikit-learn==1.9.0
+matplotlib==3.11.1
+pyyaml==6.0.3
+openpyxl==3.1.5
+tqdm==4.69.0

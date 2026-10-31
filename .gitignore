@@ -1,0 +1,42 @@
+# The data root: recordings, transcripts, scores, every intermediate file and every result (see README.md).
+ados_root/
+inputs/
+# Local copies of the configuration templates
+config/*.local.yaml
+pairs/config.yaml
+pairs/work/
+pairs/examples/synthetic/
+
+# Never commit participant data, scores, transcripts, model weights or media
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.jsonl
+*.npz
+*.npy
+*.mp4
+*.mp3
+*.wav
+*.png
+*.jpg
+*.pdf
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# Review notes of the release (not part of the repository)
+REPORT.md
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

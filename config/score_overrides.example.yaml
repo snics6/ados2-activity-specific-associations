@@ -1,0 +1,10 @@
+# Optional corrections to the score table. Copy to $ADOS_ROOT/inputs/score_overrides.yaml (an empty mapping `{}` when
+# there are none: analysis/frontiers_extra_v1.py, frontiers_map_v2.py and frontiers_map_features_v1.py read the file).
+# A correction is applied only while the table still holds the value in `was`; otherwise the run stops
+# (pairs/README.md, "Score corrections"). The keys under an ID are the score table's own column headers.
+# The IDs and values below are placeholders.
+scores:
+  ID001:
+    SA(対人的感情): {value: 5, was: 6, source: "why the value is corrected"}
+sex:
+  ID002: {value: 女, source: "why the value is set"}

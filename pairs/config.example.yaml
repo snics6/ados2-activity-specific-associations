@@ -1,0 +1,51 @@
+# Copy this file to config.yaml (or point ADOS_CONFIG at your copy) and fill
+# in the paths.  A relative path is read against the directory of this file.
+# config.yaml is listed in .gitignore: it names local files and must not be
+# committed.
+
+# --- inputs ---------------------------------------------------------------
+# Folder with one sub-folder per participant:
+#   <data_root>/<ID>/<ID>_multimodal_session_v1.json
+data_root: /path/to/data
+
+# Hand-marked activity spans, keyed by participant ID (task_segments.json).
+task_segments: /path/to/data/task_segments.json
+
+# YAML file with the participant IDs to analyse:
+#   participant_ids: [ID1, ID2, ...]
+cohort: /path/to/cohort.yaml
+
+# Score table, .xlsx or .csv, one row per child.  Only the columns listed in
+# README.md ("Score table") are read; every other column is ignored.
+scores: /path/to/scores.xlsx
+scores_sheet: 0            # sheet name or index (.xlsx only)
+
+# Optional corrections to the score table (see README.md, "Score corrections").
+# Leave empty when there are none.
+score_overrides:
+
+# --- outputs --------------------------------------------------------------
+# Everything the pipeline writes goes under this folder.
+out_dir: ./work
+
+# Stop if the cohort does not have this many children (leave empty to skip).
+expected_n:
+
+# --- figures --------------------------------------------------------------
+# Fonts with kana, for the Japanese labels of the working figures in
+# outputs2/ and for paper/make_figures.py --ja.  The first that exists is used.
+ja_fonts:
+  - /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+  - /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc
+# Matplotlib style for the manuscript figures (default: paper/paper.mplstyle).
+mplstyle:
+
+# --- facts about the sample that are not in the score table ----------------
+# Used for Table 1 and numbers.json.  Leave a key out to fall back to the
+# score table (sex) or to print "not recorded" (the others).
+sample:
+  # sex_boys: 0
+  # sex_girls: 0
+  # sex_source: "where the sex counts come from"
+  # recording_length_min: "median (IQR; range) of the recording lengths, in minutes"
+  # first_language: Japanese

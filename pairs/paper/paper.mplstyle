@@ -1,0 +1,24 @@
+# 論文図の共通スタイル．使い方: plt.style.use("paper/paper.mplstyle")
+# サイズ・カラーパレットは仮の値なので，投稿先のフォーマットに合わせて調整する．
+
+figure.figsize: 3.5, 2.5
+savefig.dpi: 300
+savefig.bbox: tight
+
+# PDF に埋め込む際にフォントをアウトライン化せず Type 42 で埋め込む（Overleaf/学会指定で無難）
+pdf.fonttype: 42
+ps.fonttype: 42
+
+font.size: 9
+font.family: serif
+axes.labelsize: 9
+axes.titlesize: 9
+legend.fontsize: 8
+xtick.labelsize: 8
+ytick.labelsize: 8
+
+axes.spines.top: False
+axes.spines.right: False
+
+# カラーパレット（seaborn "deep" 相当，色覚多様性にも比較的配慮）
+axes.prop_cycle: cycler('color', ['4C72B0', 'DD8452', '55A868', 'C44E52', '8172B2', '937860'])

@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+  Hand check of two automatic measures (gen3, Frontiers paper, PLAN_v1 section 9). Open this file in a browser on a
+  machine where the videos may be viewed and choose the folder gen3/media/validity_v1 (items cut by
+  make_validity_items.py). Files are read from the local disk and never uploaded; answers stay in this browser
+  (localStorage) until exported as TSV. The machine's values are not shown (they are only in the manifest TSV).
+  h_*.mp4: 10-s clip, the examiner's attention bid starts at 5.0 s. Question: did the child's head turn within the
+           3 s after the bid? none / small / large / cannot tell.
+  t_*.jpg: one frame from the demonstration task. Question: is the child's trunk clearly tilted from vertical
+           (about 20 degrees or more, leaning to a side, forward or back)? yes / no / cannot tell.
+  Created 2026-10-24.
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自動測定の人手チェック</title>
+<style>
+  :root { --bg: #fafafa; --fg: #222; --muted: #666; --line: #ccc; --accent: #0b6bcb; --on: #ffe08a; }
+  body { margin: 0; padding: 12px 16px; background: var(--bg); color: var(--fg); font: 14px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr); gap: 12px; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+  video, img { width: 100%; background: #000; max-height: 72vh; object-fit: contain; }
+  .q { border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin-bottom: 8px; background: #fff; }
+  .q b { display: block; margin-bottom: 4px; }
+  .q button { padding: 4px 10px; margin: 2px 4px 2px 0; }
+  .q button.on { background: var(--on); font-weight: bold; }
+  kbd { display: inline-block; min-width: 1.4em; text-align: center; border: 1px solid var(--line); border-radius: 3px; background: #fff; font-size: 12px; }
+  .muted { color: var(--muted); }
+  #status { font-variant-numeric: tabular-nums; font-size: 16px; }
+  .bar { height: 6px; background: #e5e5e5; border-radius: 3px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; }
+  .tl { position: relative; height: 14px; background: #eee; border-radius: 3px; margin: 6px 0; }
+  .tl .mark { position: absolute; left: 50%; top: 0; width: 2px; height: 100%; background: #d33; }
+  .tl .win { position: absolute; left: 50%; top: 0; width: 30%; height: 100%; background: rgba(11,107,203,.18); }
+  .tl .cur { position: absolute; top: 0; width: 2px; height: 100%; background: #222; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>自動測定の人手チェック（頭の振れ・上体の傾き）</h1>
+<div class="row">
+  <label>評定者 <input id="annot" size="8" placeholder="A1"></label>
+  <label>項目のフォルダ（validity_v1） <input id="files" type="file" webkitdirectory multiple></label>
+  <button id="export">TSV を保存</button>
+  <label>続きから <input id="import" type="file" accept=".tsv,text/tab-separated-values"></label>
+</div>
+<div class="wrap">
+  <div>
+    <video id="v" preload="auto" class="hidden"></video>
+    <img id="im" class="hidden" alt="">
+    <div class="tl" id="tl"><div class="win"></div><div class="mark"></div><div class="cur" id="cur"></div></div>
+    <div class="row"><span id="status">項目のフォルダを選んでください</span></div>
+    <div class="bar"><div id="prog"></div></div>
+  </div>
+  <div>
+    <div class="q" id="qh"><b>呼びかけ（赤い線、5.0 秒）の後 3 秒以内に、子どもは頭の向きを変えたか</b>
+      <button data-val="none">動かない <kbd>Q</kbd></button><button data-val="small">小さく <kbd>W</kbd></button><button data-val="large">大きく <kbd>E</kbd></button><button data-val="?">分からない <kbd>R</kbd></button>
+      <p class="muted">「大きく」は顔の向きがはっきり別の方向に変わる（検査者や物の方へ振り向くなど）。「小さく」は向きが少し動く程度。顔が見えない、呼びかけが聞き取れないときは「分からない」。</p>
+    </div>
+    <div class="q" id="qt"><b>子どもの上体は、鉛直からはっきり傾いているか（目安 20 度以上。横・前・後ろのどちらでも）</b>
+      <button data-val="1">傾いている <kbd>Q</kbd></button><button data-val="0">傾いていない <kbd>W</kbd></button><button data-val="?">分からない <kbd>E</kbd></button>
+      <p class="muted">肩の中央と腰の中央を結ぶ線を思い浮かべて判断する。腰が見えない、子どもが写っていないときは「分からない」。</p>
+    </div>
+    <p class="muted"><kbd>Space</kbd> クリップを 3 秒から 9 秒まで再生、<kbd>←</kbd><kbd>→</kbd> 項目を移動、<kbd>N</kbd> 未回答の項目へ。答えると次へ進む。</p>
+  </div>
+</div>
+<script>
+const v = document.getElementById("v"), im = document.getElementById("im"), tl = document.getElementById("tl"), cur = document.getElementById("cur");
+let items = [];          // [{id, kind, url}]
+let ii = 0;
+let ans = {};            // id -> {val, at}
+const store = () => "validity_v1_" + (document.getElementById("annot").value || "anon");
+function load() { try { ans = JSON.parse(localStorage.getItem(store()) || "{}"); } catch (e) { ans = {}; } }
+function save() { try { localStorage.setItem(store(), JSON.stringify(ans)); } catch (e) {} }
+
+function playWindow() {
+  v.currentTime = 3.0; v.play();
+  const stop = () => { if (v.currentTime >= 9.0) { v.pause(); v.removeEventListener("timeupdate", stop); } };
+  v.addEventListener("timeupdate", stop);
+}
+v.addEventListener("timeupdate", () => { cur.style.left = (100 * Math.min(1, v.currentTime / 10)).toFixed(1) + "%"; });
+
+function show() {
+  if (!items.length) return;
+  const it = items[ii];
+  const head = it.kind === "h";
+  v.classList.toggle("hidden", !head); im.classList.toggle("hidden", head); tl.classList.toggle("hidden", !head);
+  document.getElementById("qh").classList.toggle("hidden", !head);
+  document.getElementById("qt").classList.toggle("hidden", head);
+  if (head) {
+    if (v.dataset.item !== it.id) { v.src = it.url; v.dataset.item = it.id; v.onloadedmetadata = playWindow; }
+  } else {
+    if (im.dataset.item !== it.id) { im.src = it.url; im.dataset.item = it.id; }
+  }
+  const a = ans[it.id] || {};
+  for (const b of document.querySelectorAll(".q button")) b.classList.toggle("on", a.val === b.dataset.val);
+  const done = items.filter(x => ans[x.id] && ans[x.id].val !== undefined).length;
+  document.getElementById("status").textContent =
+    `${head ? "頭の振れ" : "上体の傾き"}  項目 ${it.id}（${ii + 1}/${items.length}）  回答済み ${done}/${items.length}`;
+  document.getElementById("prog").style.width = (100 * done / items.length).toFixed(1) + "%";
+}
+function move(d) { ii = Math.min(items.length - 1, Math.max(0, ii + d)); show(); }
+function nextOpen() {
+  const k = items.findIndex(x => !(ans[x.id] && ans[x.id].val !== undefined));
+  if (k >= 0) ii = k;
+  show();
+}
+function answer(val) {
+  if (!items.length) return;
+  const it = items[ii];
+  const allowed = it.kind === "h" ? ["none", "small", "large", "?"] : ["1", "0", "?"];
+  if (!allowed.includes(val)) return;
+  ans[it.id] = {val, at: new Date().toISOString()};
+  save();
+  if (ii < items.length - 1) move(1); else show();
+}
+
+document.getElementById("files").addEventListener("change", e => {
+  items = [...e.target.files].filter(f => /^(h_[0-9a-f]+\.mp4|t_[0-9a-f]+\.jpg)$/.test(f.name))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(f => ({id: f.name.replace(/\.(mp4|jpg)$/, ""), kind: f.name[0], url: URL.createObjectURL(f)}));
+  load(); ii = 0; nextOpen();
+});
+document.getElementById("annot").addEventListener("change", () => { load(); show(); });
+for (const b of document.querySelectorAll(".q button")) b.addEventListener("click", () => answer(b.dataset.val));
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (!items.length) return;
+  const head = items[ii].kind === "h";
+  const m = head ? {q: "none", w: "small", e: "large", r: "?"} : {q: "1", w: "0", e: "?"};
+  const val = m[e.key.toLowerCase()];
+  if (val !== undefined) { answer(val); e.preventDefault(); return; }
+  if (e.key === "ArrowRight") { move(1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { move(-1); e.preventDefault(); }
+  else if (e.key === " ") { if (head) playWindow(); e.preventDefault(); }
+  else if (e.key.toLowerCase() === "n") { nextOpen(); e.preventDefault(); }
+});
+
+document.getElementById("export").addEventListener("click", () => {
+  const annot = document.getElementById("annot").value || "anon";
+  const lines = ["item_id\tkind\tanswer\tannotator\tanswered_at"];
+  for (const [id, a] of Object.entries(ans).sort()) lines.push([id, id[0] === "h" ? "head_turn" : "trunk_tilt", a.val ?? "", annot, a.at ?? ""].join("\t"));
+  const blob = new Blob([lines.join("\n") + "\n"], {type: "text/tab-separated-values"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `validity_annotation_${annot}.tsv`; a.click();
+});
+document.getElementById("import").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rows = (await f.text()).trim().split("\n").slice(1).map(l => l.split("\t"));
+  for (const [id, , val, annot, at] of rows) {
+    if (val !== "") ans[id] = {val, at};
+    if (annot && !document.getElementById("annot").value) document.getElementById("annot").value = annot;
+  }
+  save(); nextOpen();
+});
+</script>
+</body>
+</html>
