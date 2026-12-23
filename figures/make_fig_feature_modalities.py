@@ -1,5 +1,6 @@
 """Figures showing that the 55 features (including the four pre-specified ones) span four modalities, in several
 designs, in English and Japanese. The feature inventory follows Supplementary Table S3 / feature_set_v2.json.
+v2 (2026-12-15): the Japanese name of mutual gaze is 相互注視 as in the text (was 見つめ合い).
 
   A  grid       modalities as columns, child / examiner rows, the features of the pair between them
   B  bars       stacked bars of feature counts per modality, split by child / examiner / pair
@@ -64,7 +65,7 @@ FEATURES = [
     ("examiner looks after child speaks (ΔP)", "子どもの発話後に検査者が見る（ΔP）", "xmod", "pair", False),
     ("child smiles after examiner smiles (ΔP)", "検査者の笑顔後に子どもが笑う（ΔP）", "face", "pair", False),
     ("examiner smiles after child smiles (ΔP)", "子どもの笑顔後に検査者が笑う（ΔP）", "face", "pair", False),
-    ("mutual gaze in excess of chance", "見つめ合い（偶然超過）", "face", "pair", False), ("head turn after a bid", "呼びかけ後の頭の振れ", "face", "pair", True),
+    ("mutual gaze in excess of chance", "相互注視（偶然超過）", "face", "pair", False), ("head turn after a bid", "呼びかけ後の頭の振れ", "face", "pair", True),
     ("movement synchrony in excess of chance", "動きの同期（偶然超過）", "body", "pair", False), ("interpersonal distance", "2 人の距離", "body", "pair", False),
 ]
 assert len(FEATURES) == 55, len(FEATURES)
@@ -85,7 +86,7 @@ T = {
            "title": "55 の特徴は、子どもと検査者の両方について 4 つのモダリティにまたがる",
            "pairband": "2 人の間の特徴：一方の行動が他方の行動に応じる",
            "src_body": "映像：骨格 17 点", "src_face": "映像：顔の特徴点、AU、頭部姿勢、視線", "src_voice": "音声：発話検出、声の高さ、大きさ、笑い声", "src_lang": "書き起こし：呼びかけ語",
-           "links": ["返事（2 秒）、返事までの間、沈黙", "相手が話した後に見る（3 秒）", "相手が笑った後に笑う（3 秒）、見つめ合い、呼びかけ後の頭の振れ", "動きの同期、距離"],
+           "links": ["返事（2 秒）、返事までの間、沈黙", "相手が話した後に見る（3 秒）", "相手が笑った後に笑う（3 秒）、相互注視、呼びかけ後の頭の振れ", "動きの同期、距離"],
            "combined": "2 人の組み合わせ", "inventory_cols": ["子ども", "検査者", "2 人の間"], "count": "特徴の数",
            "legend_who": ["子ども", "検査者", "2 人の間"]},
 }

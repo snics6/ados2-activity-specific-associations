@@ -106,15 +106,15 @@ CONTROL_DIR = "exp2_control_speakerfree"
 FEAT_ORDER = ["txt_attention_bid_per_min", "ges_child_head_turn_z",
               "dyad_silence_frac_all", "ges_child_leaning_away_per_min"]
 FEAT_SHORT = {"txt_attention_bid_per_min": "Attention-bid\nrate",
-              "ges_child_head_turn_z": "Head turn\nafter the bid",
+              "ges_child_head_turn_z": "Head turn\nafter a bid",  # v2 (2026-12-17): "the bid" -> "a bid", as in the text
               "dyad_silence_frac_all": "Silent\nfraction",
               "ges_child_leaning_away_per_min": "Large trunk\ntilt rate"}
 FEAT_UNIT = {"txt_attention_bid_per_min": "bids per min",
-             "ges_child_head_turn_z": "z, against the child's own turns",
+             "ges_child_head_turn_z": "z, against reference windows",  # v2 (2026-12-17): as in Section 2.6
              "dyad_silence_frac_all": "fraction of the activity",
              "ges_child_leaning_away_per_min": "time points per min"}
 SHORT_TITLE = {(3, "txt_attention_bid_per_min"): "Joint attention\nattention-bid rate",
-               (3, "ges_child_head_turn_z"): "Joint attention\nhead turn after the bid",
+               (3, "ges_child_head_turn_z"): "Joint attention\nhead turn after a bid",
                (6, "dyad_silence_frac_all"): "Book story\nsilent fraction",
                (7, "dyad_silence_frac_all"): "Free play\nsilent fraction",
                (4, "ges_child_leaning_away_per_min"): "Demonstration\nlarge trunk tilt rate"}
@@ -131,7 +131,7 @@ if JA:
                   "dyad_silence_frac_all": "沈黙の割合",
                   "ges_child_leaning_away_per_min": "上体の大きな\n傾きの頻度"}
     FEAT_UNIT = {"txt_attention_bid_per_min": "1 分あたりの呼びかけの数",
-                 "ges_child_head_turn_z": "z（その子自身の振れに対して）",
+                 "ges_child_head_turn_z": "z（その子の参照窓に対して）",  # v2 (2026-12-17): 2.6 節に合わせた
                  "dyad_silence_frac_all": "活動に占める割合",
                  "ges_child_leaning_away_per_min": "1 分あたりの時点の数"}
     SHORT_TITLE = {(3, "txt_attention_bid_per_min"): "共同注意\n呼びかけの頻度",
@@ -142,7 +142,7 @@ if JA:
     TEXT = {"sa": "SA 得点",
             "rho_axis": "SA 得点との Spearman の $\\rho$",
             "low": "$\\leftarrow$ SA 得点が低い", "high": "SA 得点が高い $\\rightarrow$",
-            "designated": "、指定した組", "groups": "群の人数："}
+            "designated": "、指定した活動", "groups": "群の人数："}  # v2 (2026-12-17): 「指定した組」→「指定した活動」 (the English label "designated" marks the designated activity)
 
 INK, MUTED, GRID = "#1f2328", "#5b6570", "#d8dce1"
 COOL, WARM = "#2f6f9f", "#c2582f"          # 診断色ではなく極性の2色
@@ -262,7 +262,7 @@ def grid():
 # （課題3で指定．課題6では符号が反転する）．
 # パネル記号（A，B）は図に書き込まない．Frontiers は組版のときに付けるので，図の中には題だけを置く．
 ACROSS = (("dyad_silence_frac_all", "Silent fraction"),
-          ("ges_child_head_turn_z", "Head turn after the bid"),
+          ("ges_child_head_turn_z", "Head turn after a bid"),  # v2 (2026-12-17)
           ("txt_attention_bid_per_min", "Attention-bid rate"),
           ("ges_child_leaning_away_per_min", "Large trunk tilt rate"))
 if JA:

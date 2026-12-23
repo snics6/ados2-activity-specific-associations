@@ -203,7 +203,7 @@ class FaceBehaviour:
         wpath = hf_hub_download(self.PYFEAT_REPO, self.PYFEAT_FILE, revision=self.PYFEAT_REV)
         self.mt = MultitaskModel(device=device, weights_path=wpath, amp=True, compile=False)
 
-        class GaT(nn.Module):   # re-implemented from idiap/gaze3d src/models/gat_model.py @ f2c13de (CC BY-NC 4.0)
+        class GaT(nn.Module):   # CC BY-NC 4.0, not MIT: re-implemented from idiap/gaze3d src/models/gat_model.py @ f2c13de
             def __init__(self, trunk):
                 super().__init__()
                 self.encoder = nn.Module()

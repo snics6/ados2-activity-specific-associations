@@ -1,4 +1,16 @@
-"""Figures 2-5 of the v2 manuscript (one figure per designated activity), redrawn at print size (2026-10-27).
+"""v2 (2026-12-15, revision 1): panel C headings and texts follow the revised manuscript (designated sign; the
+manual's descriptions and the steps to the direction as in Supplementary Table S3; the cohort box is headed by what it
+shows, the correlation across the children, n being in the box). Data, layout and drawing unchanged.
+v2 (2026-12-16): the bid in panel C of the joint-attention figure is "an occurrence of a bid expression", as in
+Section 2.6 and Supplementary Table S2 of the manuscript (was "an utterance with a bid word"); the silent fraction
+counts the time in which anyone speaks (the child or an adult), as in Section 2.6 (was "either person").
+v2 (2026-12-17): the heading of the sign box is "Designated direction" ("指定した向き"), the term of the manuscript; the
+demonstration box states the direction as reasoning (Section 2.8), since the episode rating did not decide between the readings;
+so do the bid-rate and free-play boxes, whose directions Section 2.8 also gives as our reasoning.
+v2 (2026-12-19): the boxes "What the manual says" and the denominator "length of the activity" are back to the
+submitted wording.
+
+Figures 2-5 of the v2 manuscript (one figure per designated activity), redrawn at print size (2026-10-27).
 
 Same session, synthetic stills and signals as make_fig_activities.py, whose data functions this script imports, laid out
 for the final size: 7.0 in wide (the text width of the Frontiers class; the manuscript includes the file at \\textwidth)
@@ -43,13 +55,13 @@ STRIP = False                  # the session strip at the top (set by --strip)
 PH = 3.30 * 9 / 16             # height of the still (in): 3.30 in wide, 16:9
 
 NAME = {"en": {3: "Response to joint attention", 4: "Demonstration task", 6: "Telling a story from a book", 7: "Free play"},
-        "ja": {3: "共同注意への応答", 4: "実演課題", 6: "本の語り", 7: "自由遊び"}}
+        "ja": {3: "共同注意への応答", 4: "実演課題", 6: "絵本の語り", 7: "自由遊び"}}
 
 TXT = {
     "en": {
         "session": "Session", "min": "min",
-        "manual_h": "What the manual says", "sign_h": "Derived sign", "def_h": "How it is measured", "val_h": "This child",
-        "res_h": "59 children",
+        "manual_h": "What the manual says", "sign_h": "Designated direction", "def_h": "How it is measured", "val_h": "This child",
+        "res_h": "Across children",
         "manual": {"rja": "The examiner calls (\"look!\") with a shift of gaze, then points, then sets the toy in motion; up to five "
                           "attempts (pp. 58–60). Does the child shift attention?",
                    "demo": "The child shows a familiar sequence of actions (e.g. brushing teeth) by gesture and speech (pp. 60–61).",
@@ -57,16 +69,17 @@ TXT = {
                            "two prompts (p. 62).",
                    "free": "The child plays alone while the examiner talks with the parent (p. 63). Does the child seek "
                            "engagement unprompted?"},
-        "sign": {"rja": "Head turn: − (smaller at higher SA); the child follows the call less.\nBid rate: + (higher at higher SA); "
-                        "a child who responds less draws more bids.",
-                 "demo": "+ (more tilt at higher SA): not following the examiner's movements shows in the trunk.",
-                 "book": "+ (more silence at higher SA): less spontaneous speech leaves more of the activity silent.",
-                 "free": "+ (more silence at higher SA): a child who seeks engagement less leaves more silence."},
-        "def": {"rja": "Bid: an utterance with a bid word; bids within 3 s merged; per minute.\nHead turn: largest change of head "
+        "sign": {"rja": "Head turn: − (smaller at higher SA); a child who follows less turns the head less.\nBid rate: + (higher at "
+                        "higher SA), from the reasoning that a child who responds later draws more bids (Section 2.8).",
+                 "demo": "+ (more tilt at higher SA), from the reasoning that a child who complies less moves the whole trunk more (Section 2.8).",
+                 "book": "+ (more silence at higher SA): a child who speaks less in the turns leaves more of the activity silent.",
+                 "free": "+ (more silence at higher SA), from the reasoning that a child who seeks engagement less and speaks less "
+                         "leaves more silence (Section 2.8)."},
+        "def": {"rja": "Bid: an occurrence of a bid expression; bids within 3 s merged; per minute.\nHead turn: largest change of head "
                        "yaw within 3 s of bid 1 from the 2 s before, as z within the child.",
                 "demo": "Tilt of the shoulder–hip line from vertical, every 0.25 s; time points beyond 20° per minute.",
-                "book": "1 − (time in which either person speaks) / (length of the activity).",
-                "free": "1 − (time in which either person speaks) / (length of the activity)."},
+                "book": "1 − (time in which anyone speaks) / (length of the activity).",
+                "free": "1 − (time in which anyone speaks) / (length of the activity)."},
         "child": "child", "examiner": "examiner", "silence": "silence", "xlab": "time in the activity (s)",
         "lean": "trunk tilt (°)", "thr": "20°", "nodet": "not\ndetected", "yaw": "head yaw (°)", "from_bid": "time from bid 1 (s)",
         "baseline": "baseline", "window": "window", "speaking": "speaking", "silent": "silent", "trunk": "trunk axis",
@@ -78,20 +91,20 @@ TXT = {
     },
     "ja": {
         "session": "セッション", "min": "分",
-        "manual_h": "手引きの記述", "sign_h": "導いた向き", "def_h": "測り方", "val_h": "この子の値", "res_h": "59 名",
+        "manual_h": "手引きの記述", "sign_h": "指定した向き", "def_h": "測り方", "val_h": "この子の値", "res_h": "子どもたち",
         "manual": {"rja": "検査者が「見て！」と視線で示し、次に指さし、次におもちゃを動かす。最大 5 回（pp. 58–60）。子どもが注意を向けるかを見る。",
                    "demo": "歯みがきなど身近な一連の動作を、身ぶりと言葉で伝えてもらう（pp. 60–61）。",
                    "book": "検査者と子どもが交代で語り、子どもの自発的な発話を見る。促しは最大 2 回（p. 62）。",
                    "free": "検査者が親と話す間、子どもは一人で遊ぶ（p. 63）。自分から関わりを求めるかを見る。"},
-        "sign": {"rja": "頭の振れ：−（SA が高いほど小さい）。呼びかけに応じにくい。\n呼びかけの頻度：＋（SA が高いほど多い）。応じない子ほど試みが増える。",
-                 "demo": "＋（SA が高いほど多い）。検査者の動きに従わない動作が上体に現れる。",
-                 "book": "＋（SA が高いほど長い）。自発的な発話が少ないほど沈黙が長くなる。",
-                 "free": "＋（SA が高いほど長い）。関わりを求めない子ほど沈黙が長くなる。"},
-        "def": {"rja": "呼びかけ：呼びかけ語を含む発話。3 秒以内は 1 回とし、1 分あたりで数える。\n頭の振れ：呼びかけ 1 から 3 秒以内の頭の向きの最大の変化"
+        "sign": {"rja": "頭の振れ：−（SA が高いほど小さい）。従うことの少ない子どもは頭の振れが小さい。\n呼びかけの頻度：＋（SA が高いほど多い）と指定。応答の遅い子どもほど試みが増える、と推論した（2.8 節）。",
+                 "demo": "＋（SA が高いほど多い）と指定。求めに応じない子どもほど上体全体が動く、と推論した（2.8 節）。",
+                 "book": "＋（SA が高いほど長い）。交代の中で話すことの少ない子どもほど沈黙が長くなる。",
+                 "free": "＋（SA が高いほど長い）と指定。関わりを求めることと話すことの少ない子どもほど沈黙が長くなる、と推論した（2.8 節）。"},
+        "def": {"rja": "呼びかけ：呼びかけの表現の出現。3 秒以内は 1 回とし、1 分あたりで数える。\n頭の振れ：呼びかけ 1 から 3 秒以内の頭の向きの最大の変化"
                        "（前 2 秒が基準）。その子の中での z。",
                 "demo": "肩と腰を結ぶ線の鉛直からの傾き（0.25 秒ごと）。20° を超えた時点の数を 1 分あたりで。",
-                "book": "1 − どちらかが話している時間 ／ 活動の長さ。",
-                "free": "1 − どちらかが話している時間 ／ 活動の長さ。"},
+                "book": "1 − 誰かが話している時間 ／ 活動の長さ。",
+                "free": "1 − 誰かが話している時間 ／ 活動の長さ。"},
         "child": "子ども", "examiner": "検査者", "silence": "沈黙", "xlab": "活動の中の時刻（秒）",
         "lean": "上体の傾き（°）", "thr": "20°", "nodet": "検出\nなし", "yaw": "頭の向き（°）", "from_bid": "呼びかけ 1 からの時刻（秒）",
         "baseline": "基準", "window": "窓", "speaking": "発話中", "silent": "沈黙", "trunk": "上体の軸",
@@ -131,7 +144,7 @@ def wrap(text: str, width_pt: float, lang: str, fs: float = FS) -> list[str]:
     """Greedy wrapping by measured width; Japanese breaks between characters, never before 、。）」 ."""
     out = []
     for para in text.split("\n"):
-        toks = re.findall(r"\S+\s*", para) if lang == "en" else re.findall(r"[A-Za-z0-9.+\-−±°%/=,\[\]]+\s?|\s+|.", para)
+        toks = re.findall(r"\S+\s*", para) if lang == "en" else re.findall(r"[A-Za-z0-9.+\-–−±°%/=,\[\]]+\s?|\s+|.", para)  # v2: en dash kept inside a token ("58–60")
         line = ""
         nostart, noend = "、。）」』]", "（「『["
         for tok in toks:
@@ -140,7 +153,8 @@ def wrap(text: str, width_pt: float, lang: str, fs: float = FS) -> list[str]:
                 carry = tok.lstrip()
                 if lang == "ja":
                     # a closing mark never starts a line and an opening one never ends it: carry characters back
-                    while line and (carry[0] in nostart or line[-1] in noend):
+                    asc = re.compile(r"[A-Za-z0-9.+\-–−±°%/=,\[\]]")  # v2: never split an ASCII run such as "63"
+                    while line and (carry[0] in nostart or line[-1] in noend or (asc.match(line[-1]) and asc.match(carry[0]))):
                         carry, line = line[-1] + carry, line[:-1]
                 out.append(line.rstrip()); line = carry
             else:
@@ -385,7 +399,7 @@ def panel_B(L: Layout, key, lang, t, d, T, yaw, lean, ivs, a, b, t_img, x, y0, w
     return {"child": t["v_rja"].format(rate=len(bids) / minutes, n=len(bids), sw=sw, z=ztxt), "ck": None}
 
 
-# one-sided 95% bootstrap bounds in the derived direction (results/onesided_v2/designated_onesided.csv, 2 decimals)
+# one-sided 95% bootstrap bounds in the designated direction (results/onesided_v2/designated_onesided.csv, 2 decimals)
 BOUND = {"tilt": "≥ +0.23", "sil_free": "≥ +0.19", "sil_book": "≥ +0.04", "turn": "≤ +0.02", "bids": "≥ −0.09"}
 
 

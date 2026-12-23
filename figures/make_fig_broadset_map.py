@@ -7,7 +7,9 @@ out-of-sample Spearman correlation rho_cv of the nested cross-validated ridge re
 English labels (it had Japanese activity names), text of at least 8 pt at the final size (7.0 in wide, the text width
 of the Frontiers class, included at \\textwidth), no title (the caption carries it), and the colour scale and font of
 Figure 9 (gen3/frontiers/code/2_analysis/paper/make_figures.py, grid). 2026-10-29: the child-examiner pair is labelled
-the dyad (二者), and the Japanese name of activity 6 is 絵本の語り as in the text.
+the dyad (二者), and the Japanese name of activity 6 is 絵本の語り as in the text. v2 (2026-12-15): the union row is
+活動の和 as in the text, and the entries are read at full precision (see load()). v2 (2026-12-19): the union row is
+labelled "Ten activities pooled" (10 の活動の合算), the term the text uses for this span.
 
 Usage (repo root):
   gen3/venv/bin/python gen3/scripts/make_fig_broadset_map.py [--lang en ja] [--out-dir DIR]
@@ -33,12 +35,12 @@ BLOCKS = ["child_M", "child_F", "child_V", "examiner_M", "examiner_F", "examiner
 INK, MUTED = "#1f2328", "#5b6570"
 COOL, WARM = "#2f6f9f", "#c2582f"            # the two colours of Figure 9 (make_figures.py)
 TXT = {
-    "en": {"rows": ["Union of the activities", "1  Construction task", "2  Make-believe play", "3  Joint attention",
+    "en": {"rows": ["Ten activities pooled", "1  Construction task", "2  Make-believe play", "3  Joint attention",
                     "4  Demonstration task", "5  Picture description", "6  Book story", "7  Free play", "8  Birthday party",
                     "9  Snack", "10  Routine with objects"],
            "top": ["Child", "Examiner", "Dyad", "Covariates\nonly"], "fam": ["Movement", "Face", "Voice"],
            "cbar": "Out-of-sample Spearman ρ"},
-    "ja": {"rows": ["活動の和集合", "1  構成課題", "2  ごっこ遊び", "3  共同注意への応答", "4  実演課題", "5  絵の説明",
+    "ja": {"rows": ["10 の活動の合算", "1  構成課題", "2  ごっこ遊び", "3  共同注意への応答", "4  実演課題", "5  絵の説明",
                     "6  絵本の語り", "7  自由遊び", "8  お誕生日ごっこ", "9  おやつ", "10  物を使った日課の予期"],
            "top": ["子ども", "検査者", "二者", "共変量\nのみ"], "fam": ["動き", "顔", "声"],
            "cbar": "交差検証の Spearman ρ"},
@@ -60,10 +62,12 @@ def setup(lang: str):
 
 
 def load() -> np.ndarray:
+    """v2: full-precision values from observed.json. cells.tsv holds them rounded to 3 decimals, and rounding those again
+    to 2 put 8 of the 88 entries 0.01 off (e.g. 0.2052 -> 0.205 -> +0.20); Supplementary Table S9 has the correct ones."""
+    import json
     M = np.full((len(SPANS), len(BLOCKS)), np.nan)
-    with open(CELLS, encoding="utf-8") as fh:
-        for r in csv.DictReader(fh, delimiter="\t"):
-            M[SPANS.index(r["span"]), BLOCKS.index(r["block"])] = float(r["rho_cv"])
+    for c in json.loads((ANALYSIS_DIR / "map" / "observed.json").read_text(encoding="utf-8"))["cells"]:
+        M[SPANS.index(c["span"]), BLOCKS.index(c["block"])] = float(c["rho_cv"])
     return M
 
 

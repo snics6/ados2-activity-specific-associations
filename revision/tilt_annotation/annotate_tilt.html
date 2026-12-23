@@ -1,0 +1,232 @@
+<!doctype html>
+<!--
+  Event-level annotation of the trunk-tilt episodes of the demonstration task (first review round, December 2026).
+  Made on 2026-12-15 from validation/annotate_validity.html. The page is in Japanese, the rater's language.
+  Usual way: run `ADOS_ROOT=/absolute/path python3 -I revision/tilt_annotation/serve_tilt.py` and open
+  http://127.0.0.1:8765/ in a browser on the same machine. The clips of $ADOS_ROOT/tilt_annotation/media/clips_v1 are
+  then loaded automatically, and every answer is saved at once to
+  $ADOS_ROOT/tilt_annotation/ratings/tilt_annotation_<rater>_pass<n>.tsv. Without the server, open this file directly
+  and choose the folder media/clips_v1 (cut by revision/r1_tilt_episodes.py); answers then stay in this browser until
+  exported as TSV. Nothing is uploaded anywhere. Clips carry no ID and no score.
+  Categories (keys 1-7): refuse, distract, restless, enact, task_other, no_tilt, unclear; K marks an item whose child
+  the rater recognized.
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上体の傾きの場面の評定</title>
+<style>
+  :root { --bg: #fafafa; --fg: #222; --muted: #666; --line: #ccc; --accent: #0b6bcb; --on: #ffe08a; }
+  body { margin: 0; padding: 12px 16px; background: var(--bg); color: var(--fg); font: 14px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 1.2fr); gap: 12px; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+  video { width: 100%; background: #000; max-height: 70vh; object-fit: contain; }
+  .q { border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin-bottom: 8px; background: #fff; }
+  .q b { display: block; margin-bottom: 4px; }
+  .q button { display: block; width: 100%; text-align: left; padding: 5px 8px; margin: 3px 0; }
+  .q button.on { background: var(--on); font-weight: bold; }
+  .q button small { display: block; color: var(--muted); font-weight: normal; }
+  kbd { display: inline-block; min-width: 1.4em; text-align: center; border: 1px solid var(--line); border-radius: 3px; background: #fff; font-size: 12px; }
+  .muted { color: var(--muted); }
+  #status { font-variant-numeric: tabular-nums; font-size: 16px; }
+  .bar { height: 6px; background: #e5e5e5; border-radius: 3px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; }
+  .tl { position: relative; height: 18px; background: #eee; border-radius: 3px; margin: 6px 0; }
+  .tl .win { position: absolute; top: 0; height: 100%; background: rgba(211,51,51,.35); }
+  .tl .cur { position: absolute; top: 0; width: 2px; height: 100%; background: #222; }
+  #recog.on { background: #f6c; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>上体の傾きの場面の評定（実演課題）</h1>
+<div class="row">
+  <label>評定者 <input id="annot" size="8" value="A1"></label>
+  <label>回 <select id="pass"><option value="1">1 回目（全場面）</option><option value="2">2 回目（30 場面、別の順）</option></select></label>
+  <label id="pick">場面のフォルダ（clips_v1） <input id="files" type="file" webkitdirectory multiple></label>
+  <button id="export">TSV を保存</button>
+  <label>続きから <input id="import" type="file" accept=".tsv,text/tab-separated-values"></label>
+</div>
+<div class="wrap">
+  <div>
+    <video id="v" preload="auto" controls></video>
+    <div class="tl" id="tl"><div class="win" id="win"></div><div class="cur" id="cur"></div></div>
+    <div class="row"><span id="status">場面のフォルダを選んでください</span> <span id="saved" class="muted"></span></div>
+    <div class="bar"><div id="prog"></div></div>
+    <p class="muted">赤い帯が、機械が「上体が 20 度を超えて傾いた」とした時間。帯の前後 2 秒（最長 12 秒）を見せている。音声あり。</p>
+  </div>
+  <div>
+    <div class="q" id="q"><b>赤い帯の間、子どもは主に何をしているか（1 つ選ぶ）</b>
+      <button data-val="refuse"><kbd>1</kbd> 拒否・回避<small>求められたことをしない様子がはっきり見える（背を向ける、離れる、首を振る、物を押しやる、寝そべる）</small></button>
+      <button data-val="distract"><kbd>2</kbd> 注意がそれる<small>課題と関係のない物・人・場所に注意が向き、そちらへ体が動く（拒んでいる様子はない）</small></button>
+      <button data-val="restless"><kbd>3</kbd> 体が落ち着かない<small>目的の見えない体の動き（揺らす、くねらせる、姿勢を変え続ける）</small></button>
+      <button data-val="enact"><kbd>4</kbd> 求められた動作を演じている<small>検査者が求めた一連の動作を全身で演じていて、その動きで上体が傾く</small></button>
+      <button data-val="task_other"><kbd>5</kbd> 課題の中の別の動作<small>課題に沿っているが演技ではない（物に手を伸ばす、検査者の手元をのぞき込む、物を見せる、検査者へ身を寄せる）</small></button>
+      <button data-val="no_tilt"><kbd>6</kbd> 傾いていない（検出の誤り）<small>子どもの上体ははっきり傾いていない、または傾いているのは子どもではない</small></button>
+      <button data-val="unclear"><kbd>7</kbd> その他・判断できない<small>上のどれでもない、子どもが映っていない、短すぎて分からない</small></button>
+    </div>
+    <div class="q"><button id="recog"><kbd>K</kbd> この子が誰か分かった（分かったときだけ押す）</button></div>
+    <div class="q"><label>メモ（任意） <input id="note" size="30"></label></div>
+    <p class="muted"><kbd>Space</kbd> 最初から再生、<kbd>B</kbd> 赤い帯だけ再生、<kbd>←</kbd><kbd>→</kbd> 場面を移動、<kbd>N</kbd> 未回答の場面へ。1〜7 を押すと次へ進む。</p>
+  </div>
+</div>
+<script>
+const v = document.getElementById("v"), cur = document.getElementById("cur"), win = document.getElementById("win");
+const CATS = ["refuse", "distract", "restless", "enact", "task_other", "no_tilt", "unclear"];
+let meta = {};           // id -> {on, off, len}
+let allItems = [];       // [{id, url}]
+let items = [];
+let ii = 0;
+let ans = {};            // id -> {val, recog, note, at}
+const passNo = () => document.getElementById("pass").value;
+const store = () => "tilt_v1_" + (document.getElementById("annot").value || "anon") + "_p" + passNo();
+const SERVER = location.protocol.startsWith("http");   // served by serve_tilt.py
+const annotName = () => document.getElementById("annot").value || "anon";
+const query = () => `annot=${encodeURIComponent(annotName())}&pass=${passNo()}`;
+function load() { try { ans = JSON.parse(localStorage.getItem(store()) || "{}"); } catch (e) { ans = {}; } }
+function tsv() {
+  const lines = ["item_id\tcategory\trecognized\tnote\tannotator\tpass\tanswered_at"];
+  for (const [id, a] of Object.entries(ans).sort())
+    lines.push([id, a.val ?? "", a.recog ? 1 : 0, (a.note || "").replace(/[\t\n]/g, " "), annotName(), passNo(), a.at ?? ""].join("\t"));
+  return lines.join("\n") + "\n";
+}
+function parseTsv(text) {
+  const out = {};
+  for (const l of text.trim().split("\n").slice(1)) {
+    const [id, val, recog, note, , , at] = l.split("\t");
+    if (id) out[id] = {val: val || undefined, recog: recog === "1", note: note || "", at};
+  }
+  return out;
+}
+const savedMsg = s => { document.getElementById("saved").textContent = s; };
+function save() {
+  try { localStorage.setItem(store(), JSON.stringify(ans)); } catch (e) {}
+  if (!SERVER) return;
+  const body = tsv(), q = query();      // saves go one after another, so the last answer is the one kept
+  saving = saving.then(() => fetch(`save?${q}`, {method: "POST", body})
+    .then(r => savedMsg(r.ok ? `ratings/ に保存済み（${new Date().toLocaleTimeString()}）` : "保存に失敗しました。止めて知らせてください"))
+    .catch(() => savedMsg("保存に失敗しました（サーバーが止まっている？）")));
+}
+let saving = Promise.resolve();
+async function loadServer() {          // the saved file wins over this browser's copy when it is newer
+  if (!SERVER) return;
+  const r = await fetch(`ratings?${query()}`);
+  if (!r.ok) return;
+  for (const [id, a] of Object.entries(parseTsv(await r.text())))
+    if (!ans[id] || !ans[id].at || (a.at && a.at >= ans[id].at)) ans[id] = a;
+}
+const blobs = {};                       // clips are fetched whole, so seeking works without range requests
+function clipUrl(it) {
+  if (it.url) return Promise.resolve(it.url);
+  if (!blobs[it.id]) blobs[it.id] = fetch(`media/clips_v1/${it.id}.mp4`).then(r => r.blob()).then(b => URL.createObjectURL(b));
+  return blobs[it.id];
+}
+
+function scramble(id) {  // a fixed second order, unrelated to the first (FNV-1a of the id with a salt)
+  let h = 2166136261;
+  for (const c of "pass2|" + id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return h;
+}
+function buildList() {
+  if (passNo() === "2") items = [...allItems].sort((a, b) => scramble(a.id) - scramble(b.id)).slice(0, 30);
+  else items = [...allItems].sort((a, b) => a.id.localeCompare(b.id));
+}
+
+let stopAt = null;
+v.addEventListener("timeupdate", () => {
+  const m = meta[items[ii]?.id];
+  if (m) cur.style.left = (100 * Math.min(1, v.currentTime / m.len)).toFixed(1) + "%";
+  if (stopAt !== null && v.currentTime >= stopAt) { v.pause(); stopAt = null; }
+});
+function playAll() { stopAt = null; v.currentTime = 0; v.play(); }
+function playEpisode() { const m = meta[items[ii].id]; v.currentTime = Math.max(0, m.on - 0.3); stopAt = m.off + 0.3; v.play(); }
+
+function show() {
+  if (!items.length) return;
+  const it = items[ii], m = meta[it.id];
+  if (v.dataset.item !== it.id) {
+    v.dataset.item = it.id;
+    clipUrl(it).then(u => { if (v.dataset.item === it.id) { v.onloadedmetadata = playAll; v.src = u; } });
+    if (items[ii + 1]) clipUrl(items[ii + 1]);
+  }
+  win.style.left = (100 * m.on / m.len).toFixed(1) + "%";
+  win.style.width = (100 * Math.max(0.01, (m.off - m.on) / m.len)).toFixed(1) + "%";
+  const a = ans[it.id] || {};
+  for (const b of document.querySelectorAll("#q button")) b.classList.toggle("on", a.val === b.dataset.val);
+  document.getElementById("recog").classList.toggle("on", !!a.recog);
+  document.getElementById("note").value = a.note || "";
+  const done = items.filter(x => ans[x.id] && ans[x.id].val).length;
+  document.getElementById("status").textContent =
+    `${passNo() === "2" ? "2 回目" : "1 回目"}  場面 ${it.id}（${ii + 1}/${items.length}）  回答済み ${done}/${items.length}`
+    + (done === items.length ? "  ― 全部済みました" : "");
+  document.getElementById("prog").style.width = (100 * done / items.length).toFixed(1) + "%";
+}
+function move(d) { ii = Math.min(items.length - 1, Math.max(0, ii + d)); show(); }
+function nextOpen() { const k = items.findIndex(x => !(ans[x.id] && ans[x.id].val)); if (k >= 0) ii = k; show(); }
+function entry() { const id = items[ii].id; return ans[id] || (ans[id] = {}); }
+function answer(val) {
+  if (!items.length || !CATS.includes(val)) return;
+  const a = entry(); a.val = val; a.note = document.getElementById("note").value; a.at = new Date().toISOString();
+  save();
+  if (ii < items.length - 1) move(1); else show();
+}
+function toggleRecog() { if (!items.length) return; const a = entry(); a.recog = !a.recog; save(); show(); }
+
+document.getElementById("files").addEventListener("change", async e => {
+  const files = [...e.target.files];
+  const mf = files.find(f => f.name === "items.json");
+  if (!mf) { document.getElementById("status").textContent = "items.json が見つかりません（clips_v1 のフォルダを選ぶ）"; return; }
+  meta = Object.fromEntries(JSON.parse(await mf.text()).map(x => [x.id, x]));
+  allItems = files.filter(f => /^e_[0-9a-f]+\.mp4$/.test(f.name) && meta[f.name.slice(0, -4)])
+    .map(f => ({id: f.name.slice(0, -4), url: URL.createObjectURL(f)}));
+  buildList(); load(); ii = 0; nextOpen();
+});
+document.getElementById("annot").addEventListener("change", async () => { load(); await loadServer(); nextOpen(); });
+document.getElementById("pass").addEventListener("change", async () => { buildList(); load(); await loadServer(); ii = 0; nextOpen(); });
+async function autoLoad() {             // server mode: no folder to choose
+  document.getElementById("pick").style.display = "none";
+  const r = await fetch("media/clips_v1/items.json");
+  if (!r.ok) { document.getElementById("status").textContent = "items.json を読めません（serve_tilt.py を確かめる）"; return; }
+  const list = await r.json();
+  meta = Object.fromEntries(list.map(x => [x.id, x]));
+  allItems = list.map(x => ({id: x.id}));
+  buildList(); load(); await loadServer(); ii = 0; nextOpen();
+}
+if (SERVER) autoLoad();
+document.getElementById("note").addEventListener("change", () => { if (!items.length) return; entry().note = document.getElementById("note").value; save(); });
+for (const b of document.querySelectorAll("#q button")) b.addEventListener("click", () => answer(b.dataset.val));
+document.getElementById("recog").addEventListener("click", toggleRecog);
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (!items.length) return;
+  const k = e.key.toLowerCase();
+  if (/^[1-7]$/.test(k)) { answer(CATS[+k - 1]); e.preventDefault(); return; }
+  if (k === "k") { toggleRecog(); e.preventDefault(); }
+  else if (k === "b") { playEpisode(); e.preventDefault(); }
+  else if (e.key === " ") { playAll(); e.preventDefault(); }
+  else if (e.key === "ArrowRight") { move(1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { move(-1); e.preventDefault(); }
+  else if (k === "n") { nextOpen(); e.preventDefault(); }
+});
+
+document.getElementById("export").addEventListener("click", () => {
+  const annot = annotName();
+  const blob = new Blob([tsv()], {type: "text/tab-separated-values"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `tilt_annotation_${annot}_pass${passNo()}.tsv`; a.click();
+});
+document.getElementById("import").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rows = (await f.text()).trim().split("\n").slice(1).map(l => l.split("\t"));
+  for (const [id, val, recog, note, annot, , at] of rows) {
+    ans[id] = {val: val || undefined, recog: recog === "1", note: note || "", at};
+    if (annot && !document.getElementById("annot").value) document.getElementById("annot").value = annot;
+  }
+  save(); nextOpen();
+});
+</script>
+</body>
+</html>

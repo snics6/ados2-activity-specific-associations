@@ -6,4 +6,5 @@
 
 Only import paths were changed (`feat.multitask` → `pyfeat_mt`). py-feat 2.x itself needs Python ≥ 3.11, so the package is not installed.
 The MIT licence of py-feat is in `pyfeat_mt/LICENSE` (copied from the same wheel, `dist-info/licenses/LICENSE`, on 2026-10-30).
+The notices that this licence refers to are in `pyfeat_mt/LICENSES/` (copied unchanged from the same wheel, `dist-info/licenses/LICENSES/`, on 2026-12-15: PYFEAT-V1.md, PYFEAT-V2.md, PYFEAT-LIVE.md, DATASETS.md, COMMERCIAL-RETRAINING.md).
 Model code that is loaded as a local torch.hub repository (Omnivore for GaT) and the PretrainedSED code are not copied here; they are cloned into `$ADOS_ROOT/models/` (see the top-level README.md, "External models").

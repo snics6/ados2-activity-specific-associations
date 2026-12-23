@@ -1,18 +1,29 @@
 # ados2-activity-specific-associations
 
-Code for "Activity-specific associations of automatically quantified language, voice, and movement features with ADOS-2
-Social Affect scores", a study submitted to *Frontiers in Psychiatry*.
+Code for "Activity-specific associations of automatically quantified behavioral features with ADOS-2 Social Affect
+scores", a study submitted to *Frontiers in Psychiatry* (submitted as "Activity-specific associations of
+automatically quantified language, voice, and movement features with ADOS-2 Social Affect scores"; revised after
+review in December 2026).
 
-The study examined whether associations between automatically quantified behavioral features and clinician-rated
-social communication and interaction difficulties, as indexed by the ADOS-2 Social Affect (SA) score, vary across
-assessment activities, and whether the activity characteristics described in the manual can help predict where these
-associations emerge. From 59 Module 2 recordings of one site, the child and the examiner were told apart and measured
-automatically from one camera (language, voice, and movement: the examiner's words, the voice, the body and the face).
-Four features were computed in each of ten hand-marked activities; five activity-feature pairs and the expected sign
-of each correlation with the SA score were taken from the manual before measuring and tested with rank correlations,
-permutation tests and a within-child shuffle of the activity labels. A broad set of 55 frozen features of the child,
-the examiner and the dyad, measured per activity or pooled, was evaluated by nested cross-validated ridge regression.
-The measurements were checked against hand transcripts, a second estimator and a blind rater.
+> **Version 2 (December 2026).** This version accompanies the revised manuscript. It corrects statements of version 1
+> (commit b682743, release `v1`, the version cited in the submitted manuscript), adds the licenses of all third-party
+> components, and adds the analyses of the review (`revision/`). The corrections, and the list of what changed, are in
+> [`CORRECTIONS.md`](CORRECTIONS.md). Version 1's code files are unchanged except for one comment line and four figure
+> scripts, whose drawn texts follow the revised manuscript.
+
+The study examined whether associations between automatically measured behavior and clinician-rated social
+communication and interaction difficulties, as indexed by the ADOS-2 Social Affect (SA) score, vary across assessment
+activities and are stronger in the activities whose description in the manual matches the behavior, and whether
+behavior measured in each activity predicts the SA scores of children not used for training. From 59 Module 2
+recordings of one site, the child and the examiner were told apart and measured automatically from one camera (the
+words of both speakers, the voice, the body and the face). Four features were computed in each of ten hand-marked
+activities. We fixed five designated activity–feature pairs, each with a designated sign of its correlation with the SA
+score, before the reported measurements, after we had examined their associations on an earlier measurement of
+the same children (`CORRECTIONS.md`, section A); they were tested with rank correlations, permutation tests and a
+within-child shuffle of the activity labels. A broad set of 55 frozen features of the child, the examiner and the dyad,
+measured per activity or pooled, was evaluated by nested cross-validated ridge regression; we defined it after an
+exploratory analysis of an earlier version on the same children (`CORRECTIONS.md`, section C). The measurements were
+checked against hand transcripts, a second estimator and a blind rater.
 
 ## What the repository contains, and what it does not
 
@@ -28,7 +39,18 @@ It does not contain any data: no recordings, audio, frames or images, no transcr
 no ADOS-2 scores or other labels, no participant IDs, no feature tables, results or logs. The weights of the
 speech-role detector and of the fine-tuned speech recognizer were trained on the children's voices and are not
 distributed. Third-party models are not included either; they are listed below with their versions and sources (as in
-Supplementary Data Sheet 2, F2) and must be obtained from their providers under their own licenses.
+Supplementary Data Sheet 2, F2) and their licenses, and must be obtained from their providers under their own terms.
+
+Without the data, the results cannot be reproduced independently, and only the analysis of the five pairs can be
+run: `pairs/examples/make_synthetic.py` writes a small made-up data set on which `pairs/run_all.sh` runs from the
+session files to the tables and figures (`pairs/README.md`). The other analyses need the feature tables of the
+children and the label table. With these, the `--smoke` option runs the main analyses of the 55 features and of the
+specificity on a random target in place of the SA score. The scripts with this option are
+`analysis/frontiers_map_v2.py`, `frontiers_map_features_v1.py`, `frontiers_map_identity_v1.py`, `frontiers_extra_v1.py`
+and `frontiers_robustness_v1.py`, `revision/r1_analyses.py` and `r1_map_minus4.py`,
+`validation/frontiers_rating_agreement_v1.py` and `pairs/scripts2/run_exp2_*.py`. `analysis/onesided_designated_v2.py`,
+`analysis/frontiers_map_features_posthoc_v1.py`, `validation/frontiers_error_vs_sa_v1.py` and
+`revision/r1_tilt_analyze.py` read the SA score and have no such option.
 
 ## Layout
 
@@ -43,16 +65,19 @@ pipeline/    recordings -> per-frame time series of the child and the examiner (
              run_all_ids.sh, run_visual_detail.sh, run_asr_study.sh
 features/    mm_features.py (the 51 broad-set features per span), mm_quality_check.py (recording-condition
              covariates), frontiers_session_from_gen3.py (session files read by pairs/)
-pairs/       the four pre-specified features and the statistics of the five designated pairs (RQ1, RQ2),
+pairs/       the four manuscript features and the statistics of the five designated pairs (RQ1, RQ2),
              Table 1, numbers.json; its own README.md describes it (run with pairs/run_all.sh)
-analysis/    one-sided tests of the pairs, the specificity test and other pre-specified analyses, the broad set
-             (H1-H4, feature level), robustness and sensitivity analyses
+analysis/    one-sided tests of the pairs, the specificity test and the other analyses of the five pairs, the broad
+             set (H1-H4, feature level), robustness and sensitivity analyses
 validation/  speech features against hand transcripts, two-estimator reliability, the blind rater (item cutting,
              rating page, agreement), error versus SA, the head-turn anchor check, detector and transcript accuracy
 figures/     Figures 1-6 and Supplementary Figures S1-S2
-tables/      LaTeX tables (Tables 2-3 and Supplementary Tables, Data Sheet items)
+tables/      LaTeX tables (Table 3, Supplementary Tables, Data Sheet items; Table 2 is written by
+             figures/make_fig_separation.py)
 config/      feature_set_v2.json (frozen) and templates of the settings
 env/         requirements.lock.txt, constraints.txt, requirements.freeze_2026-10-30.txt
+revision/    analyses added in the first review round (version 2; see "Analyses added in the review")
+CORRECTIONS.md  corrections of version 1 and the list of changes in version 2
 ```
 
 ## Environment
@@ -73,8 +98,8 @@ env/         requirements.lock.txt, constraints.txt, requirements.freeze_2026-10
   `swift-f0` was installed with `--no-deps`. Install only `onnxruntime-gpu`, never `onnxruntime` beside it.
   `env/requirements.lock.txt` is the environment in which the measurements were made (frozen 2026-10-23).
   `env/requirements.freeze_2026-10-30.txt` is the same environment on the day of release; it differs only by packages
-  added for the figure-image tools that are not distributed (accelerate, diffusers and their dependencies) and by
-  huggingface_hub 1.33.0 in place of 2.2.0.
+  added for the figure-image tools that are not distributed (accelerate, diffusers and their dependencies), by
+  pypdf 6.21.2 and by huggingface_hub 1.33.0 in place of 2.2.0.
 - `pairs/`: Python 3.12 (3.12.3) with `pairs/requirements.txt` (numpy 2.5.1, pandas 3.0.3, scipy 1.18.0,
   scikit-learn 1.9.0, matplotlib 3.11.1, pyyaml, openpyxl, tqdm). The scripts of `analysis/`, `tables/` and
   `figures/` that import `pairs/src` ran in the Python 3.10 environment above.
@@ -93,8 +118,8 @@ Put them under `$ADOS_ROOT/models/` (Hugging Face downloads go to `$ADOS_ROOT/mo
 |---|---|---|---|
 | YOLO11x-pose (`yolo11x-pose.pt`, ultralytics 8.4.183) | people and 17 body keypoints | Ultralytics release assets | `models/ultralytics/yolo11x-pose.pt` |
 | InsightFace `buffalo_l` (SCRFD-10GF `det_10g`, `1k3d68`, ArcFace `w600k_r50`; insightface 2.1) | faces, 68 landmarks, head pose, mouth opening, face embedding | InsightFace model zoo (non-commercial terms) | `models/insightface/models/buffalo_l/` |
-| WavLM-large (`microsoft/wavlm-large`) | speech-role detector features | Hugging Face | downloaded to `models/huggingface/` |
-| pyannote `speaker-diarization-community-1` (pyannote.audio 4.0.7) | baseline diarizer (validation only) and speaker embeddings (computed, not used by any feature) | Hugging Face, gated: accept the terms and log in | `models/huggingface/` |
+| WavLM-large (`microsoft/wavlm-large`, revision c1423ed94bb01d80a3f5ce5bc39f6026a0f4828c) | speech-role detector features | Hugging Face | downloaded to `models/huggingface/` |
+| pyannote `speaker-diarization-community-1` (revision 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee; pyannote.audio 4.0.7) | baseline diarizer (validation only) and speaker embeddings (computed, not used by any feature) | Hugging Face, gated: accept the terms and log in | `models/huggingface/` |
 | Whisper large-v3 (`openai/whisper-large-v3`, revision 06f233fe06e710322aca913c1bc4249a0d71fce1; transformers 5.20.2) | transcript for the attention-bid words, after LoRA fine-tuning | Hugging Face | `models/huggingface/` |
 | RTMW-l (`rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip`, ONNX) | 133 whole-body keypoints (second trunk estimator) | `https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/` | `models/rtmw/x384/end2end.onnx` (the FP16 fused file is made by `gen3_onnx.py`) |
 | py-feat 2.1.5 multitask (`py-feat/face_multitask_v2`, revision d710b6f48edfed379ba422953ee2f123e250e698, `face_multitask_v28.safetensors`) | action units, valence, arousal, smile blendshapes, second head-pose estimator | Hugging Face (weights: research use only) | `models/huggingface/` (code in `pipeline/vendor/pyfeat_mt/`) |
@@ -105,6 +130,36 @@ Put them under `$ADOS_ROOT/models/` (Hugging Face downloads go to `$ADOS_ROOT/mo
 
 The speech-role detector (`wavlm_role_v1`) and the fine-tuned Whisper (`large-v3-lora-v1`) are trained by the code of
 this repository on your own hand transcripts; their weights are written to `models/trained/`.
+
+The revisions of WavLM-large and pyannote are those of the study's model folder (both downloaded on 21 Oct 2026).
+That folder also holds `model.safetensors` of WavLM-large from the repository's revision
+07d9d3d8576fd3d718ee7b16b2b6242e9610d9af (`refs/pr/7`), downloaded at the same time; it contains the same tensors as
+`pytorch_model.bin` of c1423ed.
+
+### Licenses of third-party components
+
+None of these components is distributed with this repository. Obtain each from its provider and follow its terms.
+Several are licensed for non-commercial research only, so the pipeline as a whole can be run only for non-commercial
+research. Ultralytics (AGPL-3.0) and Parselmouth (GPL-3.0-or-later) are copyleft licenses. "No license stated" means
+that no license for the weights was found at the provider's pages.
+
+| Component | Version / weights | Role | Code license | Weights license / terms | URL | Note |
+|---|---|---|---|---|---|---|
+| Ultralytics YOLO11x-pose | ultralytics 8.4.183; `yolo11x-pose.pt` | people and 17 body keypoints | AGPL-3.0 | AGPL-3.0 (or Ultralytics Enterprise License) | https://github.com/ultralytics/ultralytics, https://www.ultralytics.com/license | Copyleft; see "License" below. |
+| InsightFace `buffalo_l` (SCRFD-10GF `det_10g`, `1k3d68`, ArcFace `w600k_r50`) | insightface 2.1 | faces, 68 landmarks, head pose, mouth opening, face embedding | MIT | Non-commercial research only | https://github.com/deepinsight/insightface | Commercial use requires a license from InsightFace. |
+| RTMW-l | `rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122` (ONNX) | 133 whole-body keypoints (second trunk estimator) | Apache-2.0 (MMPose) | No license stated; trained on 14 public datasets with their own terms | https://github.com/open-mmlab/mmpose/tree/main/projects/rtmpose | |
+| py-feat multitask | py-feat 2.1.5 code (copied in `pipeline/vendor/pyfeat_mt/`); `py-feat/face_multitask_v2` @ d710b6f, `face_multitask_v28.safetensors` | action units, valence, arousal, smile blendshapes, second head-pose estimator | MIT | Non-commercial research only (ConvNeXt-V2 pretrained weights CC BY-NC 4.0; dataset terms) | https://huggingface.co/py-feat/face_multitask_v2 | py-feat's notices are in `pipeline/vendor/pyfeat_mt/LICENSES/` (`PYFEAT-V2.md`, `DATASETS.md`). |
+| GaT | `gat_stwsge_gaze360_gf.ckpt` (idiap/gaze3d @ f2c13de) | three-dimensional gaze | CC BY-NC 4.0 | CC BY-NC 4.0 (Gaze360: research use only; GazeFollow: non-commercial) | https://github.com/idiap/gaze3d | The `GaT` class in `pipeline/extract_visual_detail.py` is re-implemented from `src/models/gat_model.py` and stays under CC BY-NC 4.0. |
+| Omnivore | facebookresearch/omnivore @ 1d55abd (code only) | Swin3D-T trunk of GaT | CC BY-NC 4.0 (Swin Transformer part also Apache-2.0) | not used (`pretrained=False`) | https://github.com/facebookresearch/omnivore | |
+| WavLM-large | `microsoft/wavlm-large` @ c1423ed | features of the speech-role detector | MIT (microsoft/unilm); Apache-2.0 (transformers) | CC BY-SA 3.0 (the license the model card links to) | https://huggingface.co/microsoft/wavlm-large | The trained detector weights are not distributed. |
+| Whisper large-v3 | `openai/whisper-large-v3` @ 06f233f; transformers 5.20.2 | transcript (attention-bid words), after LoRA fine-tuning | MIT (openai/whisper); Apache-2.0 (transformers) | Apache-2.0 (model card; OpenAI's repository states MIT) | https://huggingface.co/openai/whisper-large-v3 | The fine-tuned LoRA weights are not distributed. |
+| pyannote speaker-diarization-community-1 | pyannote.audio 4.0.7; @ 3533c8c | baseline diarizer (validation only); speaker embeddings (not used by any feature) | MIT | CC BY 4.0; gated (log in to Hugging Face and accept the conditions, which include sharing contact information) | https://huggingface.co/pyannote/speaker-diarization-community-1 | |
+| PretrainedSED BEATs | `BEATs_strong_1.pt` (release v0.0.1); code @ 1aa47e4 | laughter (sound events) | MIT (BEATs code: MIT, Microsoft) | No license stated (released in the MIT-licensed repository) | https://github.com/fschmid56/PretrainedSED | |
+| SwiftF0 | swift-f0 0.3.0 (ONNX model inside the package) | voice pitch | MIT | package license (MIT) | https://github.com/lars76/swift-f0 | |
+| Praat via Parselmouth | praat-parselmouth 0.4.7 (Praat 6.1.38) | voice pitch (check only) | GPL-3.0-or-later | — | https://github.com/YannickJadoul/Parselmouth | Copyleft. |
+| MeCab via fugashi; UniDic-lite | fugashi 1.5.2, unidic-lite 1.0.8 | kana readings for the character error rate (validation) | MIT (fugashi, unidic-lite); BSD-3-Clause (MeCab) | UniDic dictionary: BSD-3-Clause | https://github.com/polm/fugashi, https://github.com/polm/unidic-lite | |
+| FFmpeg | 4.4.2 (system package) | video and audio decoding (called as a separate program) | LGPL-2.1-or-later; GPL-2.0-or-later for builds with `--enable-gpl` | — | https://ffmpeg.org/legal.html | |
+| Python libraries | `env/requirements.lock.txt`, `pairs/requirements.txt` | — | torch, torchvision: BSD-3-Clause; torchaudio: BSD-2-Clause; transformers, huggingface_hub, timm, safetensors, onnx, opencv-python: Apache-2.0; onnxruntime-gpu: MIT; numpy, scipy, pandas, scikit-learn: BSD-3-Clause; matplotlib: Matplotlib License | — | PyPI | |
 
 ## Data root and inputs
 
@@ -145,7 +200,7 @@ sessions and recordings.
 Run from the repository root with `PY3=.venv-pipeline/bin/python` (Python 3.10) unless stated. Each script of
 `pipeline/` takes `--participant-id ID ...`, nothing (the training sessions) or `--all` (every recording), and
 `--skip-done`. Steps marked GPU need CUDA. Processing times of one 42-min session on one RTX 4090 are in
-Supplementary Data Sheet 2 (F2).
+Supplementary Data Sheet 2 (F2); those of the two visual passes are for its first file (29.8 min).
 
 **1. Manifest and labels**
 
@@ -196,7 +251,7 @@ $PY3 pipeline/train_asr_lora_final.py --tag v1                          # final 
 
 (`pipeline/run_asr_study.sh` runs the first command and the character error rates of step 7.)
 
-**6. Features and the pre-specified analyses of the five pairs**
+**6. Features and the analyses of the five pairs**
 
 ```
 $PY3 features/mm_features.py --all --workers 12                         # outputs/<ID>/mm/<ID>_mm_features_v2.json (broad set)
@@ -224,8 +279,11 @@ $PY3 analysis/frontiers_extra_v1.py --final                             # specif
 $PY3 analysis/frontiers_extra_v1.py --final --only-tilt                 # trunk-tilt threshold sensitivity
 ```
 
-The `--smoke` option of the analysis scripts runs everything on a random target without reading the SA score.
-`--final` refuses to overwrite an existing result (each pre-specified analysis is run once).
+The `--smoke` option runs a script on a random target without reading the SA score (the scripts that have it are
+listed in "What the repository contains, and what it does not").
+`--final` refuses to overwrite an existing result. In the study, we corrected the ridge analysis of the broad set after
+its first run, and we had computed the five-pair prediction of `frontiers_extra_v1.py` before that correction
+(`CORRECTIONS.md`, #12 and #13).
 
 **7. Validation**
 
@@ -282,36 +340,100 @@ Figures 1-3 and Supplementary Figures S1-S2 show one child's recording. In the m
 synthetic images made with generative AI from real frames; the image tools and the images are not distributed, so
 these scripts take the session and an image of your own as arguments.
 
+## Analyses added in the review (`revision/`, version 2)
+
+Each analysis was run once in the study, with its reading fixed before the run. The scripts were then adapted to
+`$ADOS_ROOT` (each names the hash of the study's copy in its header, except `r1_minus4_featureset.py`, which checks
+the hash of the list it writes against the list used in the study, and the rating page
+`tilt_annotation/annotate_tilt.html`); the computations are unchanged. On 15 Dec 2026
+the adapted scripts were run on the study's data and gave the same outputs as the study's copies (the span files, the
+51-feature list, the feature tables, the `--smoke` run of `r1_analyses.py`, `r1_disattenuated.py`, the 51-feature
+predictions, `r1_minus4_compare.py` and the episode lists; only run times and paths differ).
+`r1_tilt_analyze.py` is run once, after the ratings are complete. Outputs go to `$ADOS_ROOT/analysis/r1/` unless
+stated. Run after steps 1-8.
+
+```
+$PY3 revision/r1_setup_spans.py              # odd / even 30-s blocks and truncated spans: inputs/task_segments_r1_*.json
+PY=$PWD/.venv-pairs/bin/python revision/r1_extract.sh   # the four features on them (Python 3.12; needs ADOS_ROOT exported)
+$PY3 revision/r1_analyses.py                 # r1_results.json (--smoke: random target, r1_smoke.json)
+$PY3 revision/r1_disattenuated.py            # r1_disattenuated.json
+$PY3 revision/r1_minus4_featureset.py        # inputs/feature_set_v2_minus4.json: the 51 features without the four
+M4="--feature-set $ADOS_ROOT/inputs/feature_set_v2_minus4.json --out $ADOS_ROOT/analysis/r1_minus4/run51"
+$PY3 revision/r1_map_minus4.py --stage observed $M4
+$PY3 revision/r1_map_minus4.py --stage h1 --force --workers 16 $M4
+$PY3 revision/r1_minus4_compare.py           # r1_minus4_compare.json: 55 against 51 features
+$PY3 revision/r1_tilt_episodes.py            # trunk-tilt episodes of the demonstration task: $ADOS_ROOT/tilt_annotation/
+python3 -I revision/tilt_annotation/serve_tilt.py   # rating page at http://127.0.0.1:8765/ (needs ADOS_ROOT)
+$PY3 revision/r1_tilt_analyze.py --rater A1  # r1_tilt_annotation.json
+```
+
+`r1_tilt_episodes.py` cuts clips of at most 12 s around each episode (at most 8 per child, drawn at random) and names
+them by codes, so the rater sees neither the child's ID nor the score. The rating page asks what the child mainly does
+during the episode (refuse, distract, restless, enact, task_other, no_tilt, unclear) and whether the rater recognized
+the child; the page is in Japanese, the rater's language.
+
+| Item of the revised manuscript | Content | Code | Output files |
+|---|---|---|---|
+| Supplementary Table S13 | robustness of the specificity statistic; binary outcome; comparison score | `r1_analyses.py` (A1, A3a, A3b, A4, F, CSS) | `r1/r1_results.json` |
+| Supplementary Table S14 | reliability within activities; cross-activity agreement corrected for it | `r1_analyses.py` (A2), `r1_disattenuated.py` | `r1/r1_results.json`, `r1/r1_disattenuated.json` |
+| Supplementary Table S15 | the RRB score as a control | `r1_analyses.py` (E) | `r1/r1_results.json` |
+| Supplementary Table S16 | distributions by examiner | `r1_analyses.py` (C) | `r1/r1_results.json` |
+| Supplementary Table S17 | trunk-tilt episodes rated by a rater blind to SA | `r1_tilt_episodes.py`, `tilt_annotation/`, `r1_tilt_analyze.py` | `r1/r1_tilt_annotation.json` |
+| Results (children on the autism spectrum) | specificity within the 41 children | `r1_analyses.py` (B) | `r1/r1_results.json` |
+| Results (question 3) | prediction without the four manuscript features | `r1_minus4_featureset.py`, `r1_map_minus4.py`, `r1_minus4_compare.py` | `r1_minus4/run51/`, `r1/r1_minus4_compare.json` |
+| Supplementary Note 2 | five-pair leave-one-out prediction with the corrected penalty selection | `analysis/frontiers_extra_v1.py`; `r1_analyses.py` (H, `--extra`) | `extra/extra_v1.json`, `r1/r1_results.json` |
+| Supplementary Tables S18 and S19, Supplementary Note 3 | decisions of the analysis; timeline of the choice of the five pairs and of the 55 features | not produced by code: written from our records (the frozen design records and the times of the files) | - |
+| Supplementary Tables S20-S22 | earlier designs; correlations computed before the design was fixed; audit of the speaker labels | outputs of the earlier measurements and of the audit, in our earlier analysis repository, not included (`CORRECTIONS.md`, #16) | - |
+| Supplementary Table S23 | the five pairs at each stage of processing | earlier stages: outputs of the earlier analysis repository, not included (see "Notes and known gaps"); right column: as Table 5 | typed; right column from `paper/numbers.json` (`primary`) |
+| Supplementary Table S24 | the change to the ridge-regression procedure | `analysis/frontiers_map_v2.py` (first and corrected runs); `analysis/frontiers_extra_v1.py` (predict) | typed from `map_invalid_run1/`, `map/observed.json`, `extra/extra_v1.json`; the uncorrected values of the five pairs as in the submitted Supplementary Note 2 (`CORRECTIONS.md`, #13) |
+| Supplementary Table S25 | evidence for the automatic measurements, all values | the code of Table 3; `validation/evaluate_*.py` | typed from the output files of Table 3 and of `validation/` |
+
 ## Manuscript items and the code that produces them
 
 Paths of outputs are under `$ADOS_ROOT/analysis/` unless stated. "Typed from" means that the LaTeX of the table was
-written by hand from the files named.
+written by hand from the files named. The item numbers are those of the revised manuscript. They are those of the
+submitted manuscript (version 1), except that Tables 6 and 7 of version 1 are now Tables 7 and 6. The items added in
+the revision are in the previous section.
+
+The code, its outputs and parts of this README keep names that the revised manuscript replaced:
+
+- "broad set" (also "the frozen broad feature set"): the 55 features;
+- "designated pairs" (also "designated cells"): the five activity–feature pairs; "manuscript features": the four
+  features of the five pairs;
+- "pooled": in the summary at the top, in `pairs/paper/pooled_vs_activity.py` and in Table S8, the union of the
+  activities; in the outputs of `analysis/frontiers_map_v2.py`, "pooled" is the activity-wise model and "union" the
+  union model;
+- H1 to H4: the primary test of RQ3 (H1), whose behavior carries the information (H2), the differences between
+  activities (H3) and the test with the activity labels shuffled (H4);
+- `rq3` in `extra/extra_v1.json`: the specificity statistic of the five pairs (RQ2 of the revised manuscript);
+- "within ASD": within the spectrum group;
+- examiners A, B and C (in order of the number of children): E1, E2 and E3.
 
 | Item | Content | Code | Output files |
 |---|---|---|---|
 | Table 1 | children and activities | `pairs/paper/make_table_sample.py` (run by `pairs/run_all.sh`) | `paper/results/round2/table_sample.tex` |
-| Table 2 | signals of each person and the 55 features | `figures/make_fig_separation.py` (`--table-out`) | `$ADOS_ROOT/paper/tables/tab_signals.{tex,md}` |
-| Table 3 | measurement validity | `validation/frontiers_validate_speech_v1.py`, `frontiers_headturn_anchor_check_v1.py`, `frontiers_reliability_v1.py`, `frontiers_rating_agreement_v1.py`; `tables/make_tables_v2.py` | `tab_validity.tex` from `validation/speech_20.json`, `validation_transcripts/headturn_anchor_check.tsv`, `validation/reliability_59.json`, `rating/agreement_<code>.json` |
+| Table 2 | signals of each person and the 55 features | `figures/make_fig_separation.py` (`--table-out`) | `$ADOS_ROOT/paper/tables/tab_signals.{tex,md}`; the revised table counts the two features that combine face and voice under voice (19, not 17; `CORRECTIONS.md`, #18) |
+| Table 3 | measurement validity | `validation/frontiers_validate_speech_v1.py`, `frontiers_headturn_anchor_check_v1.py`, `frontiers_reliability_v1.py`, `frontiers_rating_agreement_v1.py`; `tables/make_tables_v2.py` | `tab_validity.tex` from `validation/speech_20.json`, `validation_transcripts/headturn_anchor_check.tsv`, `validation/reliability_59.json`, `rating/agreement_<code>.json`; the revised table puts the silent fraction in the dyad family (I, not V) and gives the main values, all values being in Supplementary Table S25 (`CORRECTIONS.md`, #19) |
 | Table 4 | agreement of each feature across activities | `pairs/scripts2/report_feature_task_similarity.py`, `pairs/paper/collect_numbers.py`, `pairs/paper/round1_extra.py` | typed from `paper/numbers.json` (`similarity`), `paper/results/round1/icc_ci.csv` |
 | Table 5 | the five designated pairs | `pairs/scripts2/run_exp2_speakerfree.py`, `run_exp2_control.py`, `pairs/paper/round1_extra.py`, `round2_calcs.py`; `analysis/onesided_designated_v2.py` | typed from `paper/numbers.json` (`primary`), `paper/results/onesided_v2/designated_onesided.csv` |
-| Table 6 | differences between activities | `pairs/paper/collect_numbers.py` | typed from `paper/numbers.json` (`task_diffs`) |
-| Table 7 | specificity of the five pairs as a whole | `analysis/frontiers_extra_v1.py` (rq3) | typed from `extra/extra_v1.json` |
+| Table 6 | specificity of the five pairs as a whole | `analysis/frontiers_extra_v1.py` (rq3) | typed from `extra/extra_v1.json` |
+| Table 7 | differences between activities | `pairs/paper/collect_numbers.py` | typed from `paper/numbers.json` (`task_diffs`) |
 | Figure 1 | separating the child and the examiner | `figures/make_fig_separation.py` (+ `sepA_data.py`, `detect_on_image.py`) | `paper/figures/separation/fig_separation_en.png` |
 | Figure 2 | what is measured | `figures/make_fig_measured_print.py` (+ `make_fig_combined.py`, `make_fig_feature_modalities.py`) | `paper/figures/fig_measured.png` |
 | Figure 3 | demonstration task and large trunk tilt rate | `figures/make_fig_activities_print.py --only demo` | `paper/figures/fig_act_demo.png` |
 | Figure 4 | the five pairs against the SA score | `figures/make_figures_results_v2.py cells` | `fig3_cells.pdf` |
 | Figure 5 | four features in four activities | `figures/make_figures_results_v2.py across` | `fig5_across.pdf` |
-| Figure 6 | the broad set by span and block | `analysis/frontiers_map_v2.py`; `figures/make_fig_broadset_map.py` | `map/cells.tsv` -> `fig7_map.png` |
+| Figure 6 | the broad set by span and block | `analysis/frontiers_map_v2.py`; `figures/make_fig_broadset_map.py` | `map/observed.json` -> `fig7_map.png` |
 | Table S1 | activities and feature availability | `pairs/scripts2/build_tables.py`; `tables/make_tables_v2.py` | `tab_activities.tex` from `outputs2/{labels_min,task_durations}.csv` and `tables/flow.json` (no script writes `flow.json`; see Notes) |
 | Table S2 | attention-bid expressions | `tables/make_tab_lexicon_v2.py` | `tab_s_lexicon.tex` |
 | Table S3 | derivation of the signs | text of the manuscript (no computation) | - |
-| Table S4 | adjusted correlations | `analysis/frontiers_extra_v1.py` (adjust) -> `tables/make_tables_v2.py`; continuation from `pairs/paper/round1_adjustments.py`, `round1_extra.py`, `round2_calcs.py`, `analysis/onesided_designated_v2.py` | `tab_s_adjust.tex`; `paper/results/round1/{adjust,partial_age_dur}.csv`, `round2/trunk_A7.json`, `onesided_v2/designated_onesided.csv` |
+| Table S4 | adjusted correlations | `analysis/frontiers_extra_v1.py` (adjust) -> `tables/make_tables_v2.py`; continuation from `pairs/paper/round1_adjustments.py`, `round1_extra.py`, `round2_calcs.py`, `analysis/onesided_designated_v2.py` | `tab_s_adjust.tex`; `paper/results/round1/{adjust,partial_age_dur}.csv`, `round2/trunk_A7.json`, `onesided_v2/designated_onesided.csv`; the column "SA − A-7" of the upper part from `pairs/paper/round1_adjustments.py` (`paper/results/round1/adjust.csv`; `CORRECTIONS.md`, #17) |
 | Table S5 | activity boundaries shifted by 10 s | step 6.3, `analysis/frontiers_extra_v1.py` (boundary) -> `tables/make_tables_v2.py` | `tab_s_boundary.tex` |
 | Table S6 | trunk-tilt threshold | `analysis/frontiers_extra_v1.py --only-tilt` -> `tables/make_tables_v2.py` | `tab_s_tilt.tex` from `extra/tilt_threshold_v1.json` |
 | Table S7 | trunk tilt close to all-or-nothing | `pairs/paper/trunk_zero_inflation.py`, `pairs/scripts2/run_exp2_control.py` | `paper/results/trunk_zero_inflation.txt`, `outputs2/exp2_control_speakerfree/points.csv` |
 | Table S8 | features pooled over the assessment | `pairs/paper/pooled_vs_activity.py` | `paper/results/pooled/{cells,designated_vs_pooled}.csv` |
 | Table S9 | the broad set (summary) | `analysis/frontiers_map_v2.py`, `frontiers_map_identity_v1.py` | typed from `map/observed.json`, `map_identity/identity.json` |
-| Table S10 | measurement error against the SA score | `validation/frontiers_error_vs_sa_v1.py` -> `tables/make_tables_robustness_v2.py` | `tab_s_error_vs_sa.tex` from `robustness/error_vs_sa{,_20}.json` |
+| Table S10 | measurement error against the SA score | `validation/frontiers_error_vs_sa_v1.py` -> `tables/make_tables_robustness_v2.py` | `tab_s_error_vs_sa.tex` from `robustness/error_vs_sa{,_20}.json`; the revised note gives the values in place of one sentence of the generated note (`CORRECTIONS.md`, #20) |
 | Table S11 | removing each examiner's children | `analysis/frontiers_extra_v1.py` (examiner) -> `tables/make_tables_v2.py` | `tab_s_examiner.tex` |
 | Table S12 | sensitivity: ASD-spectrum children, RRB score | `analysis/frontiers_robustness_v1.py` -> `tables/make_tables_robustness_v2.py` | `tab_sensitivity.tex` |
 | Figure S1 | response to joint attention | `figures/make_fig_activities_print.py --only rja` | `fig_act_rja.png` |
@@ -329,7 +451,7 @@ written by hand from the files named.
 | R9-R12 | within ASD, power, RRB, checks of the broad set | `analysis/frontiers_robustness_v1.py`, `frontiers_map_identity_v1.py` -> `tables/make_tables_robustness_v2.py` | `robustness/`, `map_identity/` |
 | R13 | the three examiners | `pairs/paper/round1_adjustments.py`, `round2_calcs.py` | `paper/results/round1/examiners.csv`, `round2/examiner_rho.csv` |
 | R14 | why a feature has no value | `pairs/paper/round1_missing.py`, `round2_calcs.py` | `paper/results/round1/missing.csv`, `round2/missing_{sa,headturn_groups}.csv` |
-| R16 | leave-one-child-out prediction from the five pairs | `analysis/frontiers_extra_v1.py` (predict) | `extra/extra_v1.json` |
+| R16 | leave-one-child-out prediction from the five pairs | `analysis/frontiers_extra_v1.py` (predict) | `extra/extra_v1.json` (the submitted values predate a correction: `CORRECTIONS.md`, #13) |
 | R17 | pairs selected from the data | `pairs/paper/selection_nested_cv.py` | `paper/results/selection/` |
 
 Numbers quoted in the text come from the same files: `paper/numbers.json` (RQ1, RQ2), `extra/extra_v1.json`
@@ -339,9 +461,19 @@ Numbers quoted in the text come from the same files: `paper/numbers.json` (RQ1, 
 
 ## License
 
-The code of this repository is released under the MIT License (`LICENSE`). Third-party code under
-`pipeline/vendor/pyfeat_mt/` is MIT-licensed by its authors (its own `LICENSE`). The external models listed above are
-not covered by this license; they keep their providers' terms (some of them for non-commercial or research use only).
+The code of this repository is released under the MIT License (`LICENSE`), with one exception: the `GaT` class in
+`pipeline/extract_visual_detail.py` is re-implemented from idiap/gaze3d (`src/models/gat_model.py`, CC BY-NC 4.0) and
+stays under CC BY-NC 4.0. Third-party code under `pipeline/vendor/pyfeat_mt/` is MIT-licensed by its authors (its own
+`LICENSE`); the notices that this license refers to are in `pipeline/vendor/pyfeat_mt/LICENSES/`.
+
+The external components listed above are not covered by this license; they keep their providers' terms (table
+"Licenses of third-party components"). The InsightFace models, the py-feat multitask weights, GaT and Omnivore are for
+non-commercial research only, so the pipeline as a whole can be run only for non-commercial research.
+
+The `ultralytics` package and the YOLO11 weights are under AGPL-3.0. This repository does not include them; its code
+imports the package. Ultralytics states that a project using its software or models must be released under AGPL-3.0
+or hold an Ultralytics Enterprise License. If you build this code into software that you distribute, follow AGPL-3.0
+or obtain that license. `praat-parselmouth` (GPL-3.0-or-later) is imported only for the check of the voice pitch.
 
 ## Notes and known gaps
 
@@ -353,10 +485,14 @@ not covered by this license; they keep their providers' terms (some of them for 
   its counts can be read from `task_segments.json` and the two feature tables of `analysis/features/`.
 - The boundary-shifted span files of step 6.3 were written outside the scripts (rule given above).
 - `analysis/frontiers_extra_v1.py` also compares the five pairs with an earlier measurement of the same children
-  (`old_vs_new`); that measurement is not part of this repository and the manuscript does not report the comparison.
+  (`old_vs_new`); that measurement is not part of this repository, and the revised manuscript gives the values of the five pairs in it
+(Supplementary Table S23).
   Without it the section holds missing values; nothing else changes.
 - `features/mm_features.py` is set to version v2, the version of the frozen feature set (see its header). The R5
   "evidence" letters of the broad set (`analysis/frontiers_map_features_v1.py`, `VALIDATION`) are text constants.
+  Supplementary Data Sheet 3 (R5) of the revised manuscript gives a, not ac, for the gaze features, which were not
+  checked by hand (Supplementary Table S25), –, not a, for smiling, whose blendshapes have no published accuracy, and
+  abc, not bc, for the child's large trunk tilt rate, as in Table 3.
 - Some comments, docstrings, Markdown reports and figure labels of the Japanese versions of the figures are in
   Japanese, as are the column headers of the score workbook and of the hand transcripts that the code reads, and the
   attention-bid expressions (`BID_RE`), which are part of the method.

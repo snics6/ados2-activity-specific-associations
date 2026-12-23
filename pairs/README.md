@@ -1,6 +1,10 @@
-# pairs/ — the four pre-specified features and the five designated pairs
+# pairs/ — the four manuscript features and the five designated pairs
 
-> **Release note (2026-10-30).** This folder is the analysis code of the four pre-specified features and of the
+> **Version 2 (December 2026).** Statements in this folder about how the five pairs were chosen, including those of
+> the frozen design record, are corrected in `../CORRECTIONS.md` (section A). The License section below now points to
+> the repository's license.
+>
+> **Release note (2026-10-30).** This folder is the analysis code of the four manuscript features and of the
 > statistics of the five designated pairs, as used for the manuscript (copied from the authors' analysis folder; the
 > only changes are that `${ADOS_ROOT}` and other environment variables are expanded in the paths of the configuration,
 > `src/ados_config.py`, and that a home-folder path was removed from a comment of `paper/paper.mplstyle`). In this repository it runs on the session files that `features/frontiers_session_from_gen3.py`
@@ -292,5 +296,6 @@ those of the original code:
 
 ## License
 
-Not yet chosen.  Until a license file is added, all rights are reserved by
-the authors.
+The MIT License of the repository (`../LICENSE`) applies to this folder.
+Third-party components keep their own terms (`../README.md`, "Licenses of
+third-party components").
